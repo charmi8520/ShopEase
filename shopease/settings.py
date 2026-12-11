@@ -133,4 +133,4 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-LOGIN_URl = 'login'
+LOGIN_URL = '/login/'

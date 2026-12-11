@@ -556,6 +556,9 @@ def user_login(request):
             ):
                 return redirect(next_url)
 
+            if user.is_staff:
+                return redirect('admin_dashboard')
+
             return redirect('profile')
 
         return render(request, 'store/login.html', {
@@ -566,7 +569,6 @@ def user_login(request):
     return render(request, 'store/login.html', {
         'next': next_url,
     })
-
 
 # Profile
 @login_required
