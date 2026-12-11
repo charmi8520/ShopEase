@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopEase - Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #172554, #6366f1);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 18px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #6366f1;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 12px;
+            text-align: center;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .bottom {
+            text-align: center;
+            margin-top: 22px;
+            color: #555;
+        }
+
+        a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .home {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 10px 15px;
+            }
+
+            .logo img {
+                width: 170px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="container">
+
+    <h1>ShopEase</h1>
+    <p class="subtitle">Welcome Back!</p>
+
+    {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="next"
+               value="{{ next|default:'' }}">
+
+        <input type="text"
+               name="username"
+               placeholder="Username"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Password"
+               required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p class="bottom">
+        Don't have an account?
+        <a href="{% url 'register' %}">Register</a>
+    </p>
+
+    <a class="home" href="{% url 'home' %}">
+        Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

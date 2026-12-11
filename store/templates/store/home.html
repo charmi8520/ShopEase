@@ -1,0 +1,940 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopEase - Online Shopping</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        .search-form {
+            width: 35%;
+            display: flex;
+            gap: 5px;
+        }
+
+        .search {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        nav a:hover {
+            color: #93c5fd;
+        }
+
+        .profile-icon {
+            font-size: 23px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        /* OFFERS SECTION */
+
+        .offers-section {
+            padding: 35px 6%;
+            margin: 25px 3%;
+            border-radius: 20px;
+            background: linear-gradient(
+                120deg,
+                #fff1f2,
+                #ffedd5,
+                #fef3c7
+            );
+            border: 1px solid #fed7aa;
+            box-shadow: 0 5px 18px rgba(234, 88, 12, 0.12);
+        }
+
+        .offers-heading {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .offers-heading h2 {
+            color: #c2410c;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .offers-heading p {
+            color: #9a3412;
+            font-size: 15px;
+        }
+
+        .offers-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .offer-card {
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            background: white;
+            color: #172554;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transition: 0.3s;
+            border: 1px solid #fed7aa;
+        }
+
+        .offer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(234, 88, 12, 0.2);
+        }
+
+        .offer-card img {
+            width: 100%;
+            height: 170px;
+            object-fit: contain;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            padding: 8px;
+        }
+
+        .offer-card .offer-tag {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .offer-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .offer-card .offer-price {
+            margin-bottom: 15px;
+        }
+
+        .offer-card .old-price {
+            color: #64748b;
+            text-decoration: line-through;
+            font-size: 15px;
+            margin-right: 7px;
+        }
+
+        .offer-card .new-price {
+            color: #dc2626;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .offer-card a {
+            display: inline-block;
+            background: #172554;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .offer-card a:hover {
+            background: #2563eb;
+        }
+
+        .no-offers {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+            grid-column: 1 / -1;
+        }
+
+        /* MULTIPLE COUPON OFFERS */
+
+        .coupon-section {
+            margin: 22px 3%;
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+            background: linear-gradient(
+                120deg,
+                #172554,
+                #1e40af,
+                #2563eb
+            );
+            color: white;
+            box-shadow: 0 5px 18px rgba(23, 37, 84, 0.18);
+        }
+
+        .coupon-section h2 {
+            color: white;
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .coupon-section > p {
+            color: #dbeafe;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .coupon-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .coupon-card {
+            background: white;
+            color: #172554;
+            padding: 20px 15px;
+            border-radius: 14px;
+            border: 2px dashed #f59e0b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: 0.3s;
+        }
+
+        .coupon-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .coupon-card h3 {
+            color: #dc2626;
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .coupon-card p {
+            font-size: 13px;
+            margin: 8px 0;
+        }
+
+        .coupon-code-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin: 13px auto;
+            padding: 5px 8px;
+            background: #eff6ff;
+            border: 1px dashed #f59e0b;
+            border-radius: 8px;
+            min-height: 35px;
+        }
+
+        .coupon-code {
+            color: #172554;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            overflow-wrap: anywhere;
+            text-align: center;
+        }
+
+        .copy-button {
+            background: #15803d;
+            padding: 7px 10px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .copy-button:hover {
+            background: #166534;
+        }
+
+        .coupon-condition {
+            color: #92400e;
+            font-weight: bold;
+        }
+
+        .coupon-validity {
+            color: #64748b;
+            font-size: 11px !important;
+        }
+
+        /* BANNER */
+
+        .banner {
+            background: linear-gradient(120deg, #dbeafe, #eff6ff);
+            margin: 25px auto;
+            padding: 65px 30px;
+            width: 90%;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .banner h1 {
+            color: #172554;
+            font-size: 36px;
+        }
+
+        .banner p {
+            margin: 15px;
+            font-size: 18px;
+            color: #555;
+        }
+
+        .categories, .products {
+            padding: 25px 6%;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #172554;
+        }
+
+        .category-list, .product-list {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .category {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            box-shadow: 0 2px 8px #ddd;
+            cursor: pointer;
+            text-decoration: none;
+            color: #172554;
+            font-weight: bold;
+        }
+
+        .category:hover, .category.active {
+            background: #dbeafe;
+        }
+
+        .product {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 2px 8px #ddd;
+            border: 1px solid #eee;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .product:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 20px #ccc;
+        }
+
+        .product img {
+            width: 100%;
+            height: 160px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .product h3 {
+            margin: 12px 0;
+            color: #172554;
+        }
+
+        .product p {
+            color: #2563eb;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .discount-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .old-price {
+            color: #64748b;
+            text-decoration: line-through;
+            font-size: 15px;
+            font-weight: normal;
+            margin-right: 7px;
+        }
+
+        .new-price {
+            color: #dc2626;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        /* PRODUCT STAR RATINGS */
+
+        .product-rating {
+            margin: 8px 0 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .product-rating .stars {
+            color: #f59e0b;
+            font-size: 21px;
+            letter-spacing: 2px;
+        }
+
+        .product-rating .rating-number {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            font-weight: bold;
+            font-size: 14px;
+            margin-left: 7px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            border: 1px solid #fcd34d;
+        }
+
+        .no-rating {
+            color: #64748b;
+            font-size: 13px;
+            margin: 8px 0 15px;
+        }
+
+        .product-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .details-button {
+            background: #172554;
+            color: white;
+            padding: 11px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .details-button:hover {
+            background: #334155;
+        }
+
+        .no-products {
+            color: #555;
+            padding: 15px 0;
+        }
+
+        footer {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 800px) {
+            .offers-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .coupon-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+            }
+
+            .logo img {
+                width: 190px;
+                height: 65px;
+            }
+
+            .search-form {
+                width: 100%;
+            }
+
+            .banner h1 {
+                font-size: 26px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .offers-list {
+                grid-template-columns: 1fr;
+            }
+
+            .offers-heading h2 {
+                font-size: 25px;
+            }
+
+            .offers-section {
+                margin: 18px 3%;
+                padding: 25px 5%;
+            }
+
+            .coupon-section {
+                padding: 20px 12px;
+            }
+
+            .coupon-section h2 {
+                font-size: 21px;
+            }
+
+            .coupon-list {
+                grid-template-columns: 1fr;
+            }
+
+            .coupon-card {
+                padding: 17px 12px;
+            }
+
+            .coupon-code {
+                font-size: 15px;
+            }
+
+            .coupon-code-box {
+                gap: 6px;
+                padding: 5px;
+            }
+
+            .copy-button {
+                padding: 6px 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+
+    <form class="search-form" method="GET" action="{% url 'home' %}">
+
+        <input class="search"
+               type="text"
+               name="q"
+               value="{{ query }}"
+               placeholder="Search for products...">
+
+        {% if selected_category %}
+            <input type="hidden" name="category"
+                   value="{{ selected_category }}">
+        {% endif %}
+
+        <button type="submit">Search</button>
+
+    </form>
+
+    <nav>
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'profile' %}">
+                <span class="profile-icon">👤</span>
+                My Profile
+            </a>
+
+            <a href="{% url 'logout' %}">Logout</a>
+
+            <a href="{% url 'wishlist' %}">Wishlist ❤️</a>
+
+        {% else %}
+
+            <a href="{% url 'login' %}">👤 Login</a>
+            <a href="{% url 'register' %}">Register</a>
+
+            <a href="{% url 'login' %}">Wishlist ❤️</a>
+
+        {% endif %}
+
+        <a href="{% url 'cart' %}">Cart 🛒</a>
+
+    </nav>
+
+</header>
+
+<!-- ACTUAL PRODUCT OFFERS -->
+
+<section class="offers-section">
+
+    <div class="offers-heading">
+        <h2>🔥 Special Offers & Deals</h2>
+        <p>Explore products with special discounts at ShopEase!</p>
+    </div>
+
+    <div class="offers-list">
+
+        {% for product in products %}
+
+            {% if product.discount_percent > 0 %}
+
+                <div class="offer-card">
+
+                    {% if product.image_url %}
+                        <img src="{{ product.image_url }}"
+                             alt="{{ product.name }}">
+                    {% endif %}
+
+                    <span class="offer-tag">
+                        {{ product.discount_percent|floatformat:0 }}% OFF
+                    </span>
+
+                    <h3>{{ product.name }}</h3>
+
+                    <a href="{% url 'product_detail' product.id %}">
+                        Shop Now
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        {% empty %}
+
+            <p class="no-offers">No special offers available right now.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+<!-- DYNAMIC COUPON OFFERS -->
+
+{% if coupons %}
+
+<section class="coupon-section">
+
+    <h2>🎟️ Special Coupon Offers!</h2>
+
+    <p>Use these coupon codes at checkout and enjoy extra discounts.</p>
+
+    <div class="coupon-list">
+
+        {% for coupon in coupons %}
+
+        <div class="coupon-card">
+
+            <h3>
+                Get {{ coupon.discount_percent|floatformat:0 }}% OFF
+            </h3>
+
+            <p>Use this coupon code at checkout:</p>
+
+            <div class="coupon-code-box">
+
+                <span class="coupon-code">
+                    {{ coupon.code }}
+                </span>
+
+                <button type="button"
+                        class="copy-button"
+                        onclick="copyCouponCode('{{ coupon.code|escapejs }}', this)">
+                    📋 Copy Code
+                </button>
+
+            </div>
+
+            <p class="coupon-condition">
+                Minimum Order Amount: ₹{{ coupon.minimum_order_amount|floatformat:2 }}
+            </p>
+
+            <p class="coupon-validity">
+                Valid till {{ coupon.expiry_date|date:"d F Y" }}
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+<section class="banner">
+
+    <h1>Welcome to ShopEase!</h1>
+
+    <p>Discover amazing products at great prices.</p>
+
+    <a href="#products">
+        <button>Shop Now</button>
+    </a>
+
+</section>
+
+<section class="categories">
+
+    <h2>Shop by Category</h2>
+
+    <div class="category-list">
+
+        <a class="category {% if not selected_category %}active{% endif %}"
+           href="{% url 'home' %}?q={{ query|urlencode }}">
+            All Products
+        </a>
+
+        {% for category in categories %}
+
+        <a class="category {% if selected_category == category %}active{% endif %}"
+           href="{% url 'home' %}?category={{ category|urlencode }}&q={{ query|urlencode }}">
+            {{ category }}
+        </a>
+
+        {% empty %}
+
+        <p>No categories available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<section class="products" id="products">
+
+    <h2>
+        {% if selected_category %}
+            {{ selected_category }} Products
+        {% elif query %}
+            Search Results
+        {% else %}
+            Popular Products
+        {% endif %}
+    </h2>
+
+    <div class="product-list">
+
+        {% for product in products %}
+
+        <div class="product">
+
+            {% if product.discount_percent > 0 %}
+                <span class="discount-badge">
+                    {{ product.discount_percent|floatformat:0 }}% OFF
+                </span>
+            {% endif %}
+
+            {% if product.image_url %}
+                <img src="{{ product.image_url }}"
+                     alt="{{ product.name }}">
+            {% endif %}
+
+            <h3>{{ product.name }}</h3>
+
+            {% if product.discount_percent > 0 %}
+
+                <p>
+                    <span class="old-price">
+                        ₹{{ product.price }}
+                    </span>
+
+                    <span class="new-price">
+                        ₹{{ product.discounted_price|floatformat:2 }}
+                    </span>
+                </p>
+
+            {% else %}
+
+                <p>₹{{ product.price }}</p>
+
+            {% endif %}
+
+            <!-- Product Rating -->
+
+            {% if product.total_reviews > 0 %}
+
+                <div class="product-rating">
+
+                    <span class="stars">
+                        {% if product.avg_rating >= 4.5 %}
+                            ★★★★★
+                        {% elif product.avg_rating >= 3.5 %}
+                            ★★★★☆
+                        {% elif product.avg_rating >= 2.5 %}
+                            ★★★☆☆
+                        {% elif product.avg_rating >= 1.5 %}
+                            ★★☆☆☆
+                        {% else %}
+                            ★☆☆☆☆
+                        {% endif %}
+                    </span>
+
+                    <span class="rating-number">
+                        {{ product.avg_rating|floatformat:1 }}
+                    </span>
+
+                </div>
+
+            {% else %}
+
+                <div class="no-rating">
+                    No ratings yet
+                </div>
+
+            {% endif %}
+
+            <div class="product-buttons">
+
+                <a href="{% url 'product_detail' product.id %}"
+                   class="details-button">
+                    View Details
+                </a>
+
+                <a href="{% url 'add_to_cart' product.id %}">
+                    <button>Add to Cart</button>
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p class="no-products">
+            No products found.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<footer>
+
+    <p>© 2026 ShopEase. All Rights Reserved.</p>
+
+</footer>
+
+<script>
+
+    // Copy Coupon Code
+
+    function copyCouponCode(couponCode, button) {
+
+        var oldText = button.innerText;
+
+        function showCopied() {
+            button.innerText = "✓ Copied!";
+
+            setTimeout(function() {
+                button.innerText = oldText;
+            }, 2000);
+        }
+
+        function fallbackCopy() {
+
+            var textArea = document.createElement('textarea');
+
+            textArea.value = couponCode;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+
+            document.body.appendChild(textArea);
+
+            textArea.select();
+
+            var copied = document.execCommand('copy');
+
+            document.body.removeChild(textArea);
+
+            if (copied) {
+                showCopied();
+            } else {
+                button.innerText = "Copy Failed";
+            }
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+            navigator.clipboard.writeText(couponCode)
+                .then(showCopied)
+                .catch(fallbackCopy);
+
+        } else {
+
+            fallbackCopy();
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>

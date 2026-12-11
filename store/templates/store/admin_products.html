@@ -1,0 +1,278 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Products - ShopEase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 10px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        header a, .add-btn {
+            background: #2563eb;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 5px;
+        }
+
+        .container {
+            padding: 30px 6%;
+        }
+
+        h2 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        .add-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #eaf0ff;
+            color: #172554;
+        }
+
+        .edit {
+            color: #2563eb;
+            margin-right: 12px;
+            font-weight: bold;
+        }
+
+        .delete {
+            background: #dc2626;
+            color: white;
+            border: 0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .stock-total {
+            font-weight: bold;
+            color: #172554;
+        }
+
+        .variant-info {
+            margin-top: 7px;
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.8;
+        }
+
+        .variant-label {
+            display: inline-block;
+            background: #eaf0ff;
+            color: #1d4ed8;
+            padding: 3px 7px;
+            border-radius: 4px;
+            margin: 2px;
+        }
+
+        .normal-stock {
+            color: #334155;
+            font-weight: bold;
+        }
+
+        .out-stock {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            color: #2563eb;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .logo img {
+                width: 170px;
+            }
+
+            .container {
+                padding: 20px 4%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h2>All Products</h2>
+
+    <a class="add-btn" href="{% url 'add_product' %}">
+        + Add New Product
+    </a>
+
+    <div class="table-box">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock Details</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.id }}</td>
+
+                    <td>
+                        <strong>{{ product.name }}</strong>
+                    </td>
+
+                    <td>{{ product.category }}</td>
+
+                    <td>₹{{ product.price }}</td>
+
+                    <td>
+                        {% if product.has_variants %}
+
+                            <div class="stock-total">
+                                Total Stock:
+                                {{ product.total_variant_stock|default:0 }}
+                            </div>
+
+                            <div class="variant-info">
+                                {% for variant in product.variants.all %}
+                                    <div>
+                                        <span class="variant-label">
+                                            {{ variant.color|default:"Standard" }}
+                                        </span>
+
+                                        {% if variant.size %}
+                                            <span class="variant-label">
+                                                Size: {{ variant.size }}
+                                            </span>
+                                        {% endif %}
+
+                                        Stock:
+                                        <strong class="{% if variant.stock == 0 %}out-stock{% endif %}">
+                                            {{ variant.stock }}
+                                        </strong>
+                                    </div>
+                                {% empty %}
+                                    No variants added.
+                                {% endfor %}
+                            </div>
+
+                        {% else %}
+
+                            <span class="normal-stock">
+                                {{ product.stock }}
+                            </span>
+
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a class="edit"
+                           href="{% url 'edit_product' product.id %}">
+                            Edit
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'delete_product' product.id %}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Are you sure you want to delete this product?');">
+
+                            {% csrf_token %}
+
+                            <button class="delete" type="submit">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6">No products available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <a class="back" href="{% url 'admin_dashboard' %}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

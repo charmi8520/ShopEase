@@ -1,0 +1,244 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Users - ShopEase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+        }
+
+        header a {
+            background: #2563eb;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        header a:hover { background: #1d4ed8; }
+
+        .container {
+            width: 94%;
+            max-width: 1150px;
+            margin: 30px auto;
+        }
+
+        h2 {
+            color: #172554;
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 23px;
+            font-size: 14px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 8px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        tbody tr:hover { background: #f8fafc; }
+
+        .active, .blocked {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            color: #15803d;
+            background: #dcfce7;
+        }
+
+        .blocked {
+            color: #dc2626;
+            background: #fee2e2;
+        }
+
+        button {
+            border: 0;
+            padding: 9px 15px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .block-btn { background: #dc2626; }
+        .block-btn:hover { background: #b91c1c; }
+
+        .unblock-btn { background: #16a34a; }
+        .unblock-btn:hover { background: #15803d; }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        .back {
+            display: inline-block;
+            color: #2563eb;
+            margin-top: 20px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back:hover { text-decoration: underline; }
+
+        @media(max-width: 600px) {
+            header { padding: 10px 4%; }
+            .logo img { width: 150px; }
+            .container { margin: 22px auto; }
+            h2 { font-size: 23px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h2>All Registered Users</h2>
+
+    <p class="subtitle">
+        View registered customers and manage their account status.
+    </p>
+
+    <div class="table-box">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Account Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+
+                    <td><strong>{{ user.username }}</strong></td>
+
+                    <td>{{ user.email|default:"—" }}</td>
+
+                    <td>
+                        {% if user.is_active %}
+                            <span class="active">Active</span>
+                        {% else %}
+                            <span class="blocked">Blocked</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{% url 'toggle_user_status' user.id %}"
+                              onsubmit="return confirm('Are you sure you want to change this user account status?');">
+
+                            {% csrf_token %}
+
+                            {% if user.is_active %}
+                                <button class="block-btn" type="submit">
+                                    Block
+                                </button>
+                            {% else %}
+                                <button class="unblock-btn" type="submit">
+                                    Unblock
+                                </button>
+                            {% endif %}
+
+                        </form>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        No registered users found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <a class="back" href="{% url 'admin_dashboard' %}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

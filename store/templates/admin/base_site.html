@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+
+{% block branding %}
+    {{ block.super }}
+{% endblock %}
+
+{% block userlinks %}
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    {{ block.super }}
+{% endblock %}

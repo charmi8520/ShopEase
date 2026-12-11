@@ -1,0 +1,629 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopEase - Checkout</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        .container {
+            background: white;
+            width: 85%;
+            max-width: 550px;
+            margin: 35px auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #172554;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .payment-option {
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+
+        .payment-option input {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .location-button {
+            background: #15803d;
+        }
+
+        .search-button {
+            background: #172554;
+        }
+
+        .continue-button {
+            background: #64748b;
+        }
+
+        .continue-button:hover {
+            background: #475569;
+        }
+
+        .price-summary {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .price-summary h2 {
+            margin-top: 0;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+            gap: 10px;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #777;
+        }
+
+        .savings {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .final-total {
+            border-top: 1px solid #ddd;
+            padding-top: 12px;
+            font-size: 21px;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .coupon-box {
+            background: #f8fafc;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .coupon-box h2 {
+            margin-top: 0;
+        }
+
+        .coupon-box form {
+            margin: 0;
+        }
+
+        .coupon-input {
+            margin: 8px 0;
+        }
+
+        .apply-button {
+            background: #15803d;
+        }
+
+        .remove-button {
+            background: #dc2626;
+        }
+
+        .coupon-success {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .coupon-error {
+            color: red;
+        }
+
+        .error {
+            color: red;
+        }
+
+        #map {
+            height: 300px;
+            width: 100%;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .location-info {
+            color: #166534;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+
+        .order-items {
+            margin-bottom: 20px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .item-name {
+            color: #172554;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .item-variant {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .item-quantity {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .item-price {
+            font-weight: bold;
+            color: #172554;
+            white-space: nowrap;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 10px 15px;
+            }
+
+            .logo img {
+                width: 170px;
+            }
+
+            .container {
+                width: 94%;
+                margin: 20px auto;
+                padding: 18px;
+            }
+
+            .order-item {
+                flex-direction: column;
+            }
+
+            .item-price {
+                white-space: normal;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="container">
+
+    <h2>Customer Details</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <!-- Coupon Section -->
+
+    {% if coupon or eligible_coupons %}
+
+        <div class="coupon-box">
+
+            <h2>🎟️ Apply Coupon</h2>
+
+            {% if coupon %}
+
+                <p class="coupon-success">
+                    Coupon {{ coupon.code }} applied successfully!
+                </p>
+
+                <p>
+                    Coupon Discount:
+                    <strong>- ₹{{ coupon_discount }}</strong>
+                </p>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove_coupon">
+
+                    <button type="submit" class="remove-button">
+                        Remove Coupon
+                    </button>
+                </form>
+
+            {% else %}
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="action" value="apply_coupon">
+
+                    <input type="text"
+                           name="coupon_code"
+                           class="coupon-input"
+                           placeholder="Enter Coupon Code"
+                           required>
+
+                    <button type="submit" class="apply-button">
+                        Apply Coupon
+                    </button>
+                </form>
+
+            {% endif %}
+
+            {% if coupon_error %}
+                <p class="coupon-error">{{ coupon_error }}</p>
+            {% endif %}
+
+            {% if coupon_message %}
+                <p class="coupon-success">{{ coupon_message }}</p>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    <form method="POST" id="checkoutForm">
+        {% csrf_token %}
+
+        <h2>Order Summary</h2>
+
+        {% if cart_items %}
+            <div class="order-items">
+
+                {% for item in cart_items %}
+
+                    <div class="order-item">
+
+                        <div>
+                            <div class="item-name">
+                                {{ item.product.name }}
+                            </div>
+
+                            {% if item.variant %}
+                                <div class="item-variant">
+                                    {% if item.variant.color %}
+                                        Color: {{ item.variant.color }}
+                                    {% endif %}
+
+                                    {% if item.variant.size %}
+                                        {% if item.variant.color %} | {% endif %}
+                                        Size: {{ item.variant.size }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            <div class="item-quantity">
+                                Quantity: {{ item.quantity }}
+                            </div>
+                        </div>
+
+                        <div class="item-price">
+                            ₹{{ item.subtotal|floatformat:2 }}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        {% endif %}
+
+        <h2>Delivery Details</h2>
+
+        <input type="text" name="name"
+               placeholder="Enter Your Name" required>
+
+        <input type="tel" name="mobile"
+               placeholder="Enter Mobile Number"
+               required>
+
+        <textarea name="address" id="address"
+                  placeholder="Enter Full Delivery Address"
+                  required></textarea>
+
+        <button type="button" class="search-button"
+                onclick="searchAddress()">
+            🔍 Find Address on Map
+        </button>
+
+        <h2>Select Delivery Location</h2>
+
+        <p>Search your address or click directly on the map.</p>
+
+        <button type="button" class="location-button"
+                onclick="getCurrentLocation()">
+            📍 Use My Current Location
+        </button>
+
+        <div id="map"></div>
+
+        <p class="location-info" id="locationInfo">
+            No location selected yet.
+        </p>
+
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+
+        <!-- Discount Summary -->
+
+        <div class="price-summary">
+
+            <h2>Price Details</h2>
+
+            <div class="price-row">
+                <span>Original Total:</span>
+                <span class="old-price">
+                    ₹{{ original_total }}
+                </span>
+            </div>
+
+            <div class="price-row savings">
+                <span>Product Savings:</span>
+                <span>₹{{ total_savings }}</span>
+            </div>
+
+            {% if coupon_discount %}
+                <div class="price-row savings">
+                    <span>Coupon Discount:</span>
+                    <span>- ₹{{ coupon_discount }}</span>
+                </div>
+            {% endif %}
+
+            <div class="price-row final-total">
+                <span>Final Total:</span>
+                <span>₹{{ final_total }}</span>
+            </div>
+
+        </div>
+
+        <h2>Select Payment Method</h2>
+
+        <div class="payment-option">
+            <label>
+                <input type="radio" name="payment_method"
+                       value="COD" checked>
+                Cash on Delivery
+            </label>
+        </div>
+
+        <div class="payment-option">
+            <label>
+                <input type="radio" name="payment_method"
+                       value="ONLINE">
+                UPI Demo Payment
+            </label>
+            <small>Demo only — no real money will be transferred.</small>
+        </div>
+
+        <button type="submit">Continue to Payment</button>
+
+    </form>
+
+    <a href="{% url 'home' %}">
+        <button type="button" class="continue-button">
+            ← Continue Shopping
+        </button>
+    </a>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+    // Initialize Map
+    var map = L.map('map').setView([20.5937, 78.9629], 5);
+
+    L.tileLayer(
+        'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+        {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    var marker = null;
+
+    // Select Location
+    function selectLocation(lat, lng) {
+
+        document.getElementById('latitude').value = lat;
+        document.getElementById('longitude').value = lng;
+
+        if (marker) {
+            map.removeLayer(marker);
+        }
+
+        marker = L.marker([lat, lng]).addTo(map);
+
+        marker.bindPopup("Your Delivery Location").openPopup();
+
+        document.getElementById('locationInfo').innerText =
+            "Location Selected: " +
+            lat.toFixed(6) + ", " + lng.toFixed(6);
+    }
+
+    // Click on Map
+    map.on('click', function(event) {
+
+        selectLocation(
+            event.latlng.lat,
+            event.latlng.lng
+        );
+
+    });
+
+    // Search Address
+    async function searchAddress() {
+
+        var address = document.getElementById('address').value.trim();
+
+        if (address.length < 5) {
+            alert("Please enter a complete delivery address.");
+            return;
+        }
+
+        var button = document.querySelector('.search-button');
+        button.disabled = true;
+        button.innerText = "Searching...";
+
+        try {
+
+            var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q='
+                + encodeURIComponent(address);
+
+            var response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Address search failed");
+            }
+
+            var results = await response.json();
+
+            if (results.length === 0) {
+                alert("Address not found. Please enter a more complete address.");
+                return;
+            }
+
+            var lat = parseFloat(results[0].lat);
+            var lng = parseFloat(results[0].lon);
+
+            map.setView([lat, lng], 16);
+
+            selectLocation(lat, lng);
+
+        } catch (error) {
+
+            alert("Unable to search address. Please try again or select the map location manually.");
+
+        } finally {
+
+            button.disabled = false;
+            button.innerText = "🔍 Find Address on Map";
+
+        }
+    }
+
+    // Current Location
+    function getCurrentLocation() {
+
+        if (!navigator.geolocation) {
+            alert("Location is not supported by your browser.");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                var lat = position.coords.latitude;
+                var lng = position.coords.longitude;
+
+                map.setView([lat, lng], 16);
+
+                selectLocation(lat, lng);
+
+            },
+
+            function() {
+                alert("Unable to get location. Please allow location permission or select a point on the map.");
+            }
+
+        );
+    }
+
+    // Validate Before Submit
+    document.getElementById('checkoutForm').addEventListener(
+        'submit',
+        function(event) {
+
+            var lat = document.getElementById('latitude').value;
+            var lng = document.getElementById('longitude').value;
+
+            if (lat === "" || lng === "") {
+                event.preventDefault();
+                alert("Please select your delivery location on the map.");
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+</html>

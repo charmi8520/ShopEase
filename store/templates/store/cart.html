@@ -1,0 +1,487 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopping Cart - ShopEase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #172554;
+        }
+
+        .cart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .product-image {
+            width: 125px;
+            height: 125px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f8fafc;
+            flex-shrink: 0;
+        }
+
+        .product-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-details h3 {
+            color: #172554;
+            margin-bottom: 9px;
+        }
+
+        .variant-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 10px 0;
+        }
+
+        .variant-tag {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 6px 11px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .price {
+            margin: 7px 0;
+            font-size: 15px;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #64748b;
+            margin-right: 7px;
+        }
+
+        .new-price {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .discount {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .stock-message {
+            color: #dc2626;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 9px;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .quantity a {
+            text-decoration: none;
+            background: #2563eb;
+            color: white;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            font-size: 18px;
+        }
+
+        .quantity a.disabled {
+            background: #cbd5e1;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        .quantity span {
+            font-weight: bold;
+        }
+
+        .subtotal {
+            font-weight: bold;
+            color: #172554;
+            margin-top: 10px;
+        }
+
+        .remove-btn {
+            display: inline-block;
+            margin-top: 12px;
+            color: #dc2626;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .summary {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            margin-top: 25px;
+        }
+
+        .summary h3 {
+            color: #172554;
+            margin-bottom: 18px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 13px 0;
+            font-size: 15px;
+        }
+
+        .savings {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .total {
+            border-top: 1px solid #cbd5e1;
+            padding-top: 16px;
+            margin-top: 16px;
+            font-size: 19px;
+            font-weight: bold;
+            color: #172554;
+        }
+
+        .stock-warning {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 18px;
+            font-size: 14px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+        }
+
+        .continue-btn {
+            background: #e2e8f0;
+            color: #172554;
+        }
+
+        .checkout-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .checkout-btn.disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .empty-cart {
+            background: white;
+            text-align: center;
+            padding: 45px 20px;
+            border-radius: 12px;
+        }
+
+        .empty-cart p {
+            margin: 15px 0;
+            color: #64748b;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                padding: 8px 15px;
+            }
+
+            .logo img {
+                width: 155px;
+                height: 55px;
+            }
+
+            .cart-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .product-image {
+                width: 100%;
+                height: 170px;
+            }
+
+            .product-details {
+                width: 100%;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="container">
+
+    <h2>My Shopping Cart</h2>
+
+    {% if cart_items %}
+
+        {% for item in cart_items %}
+
+            <div class="cart-card">
+
+                {% if item.variant and item.variant.image_url %}
+                    <img src="{{ item.variant.image_url }}"
+                         class="product-image"
+                         alt="{{ item.product.name }}">
+                {% elif item.product.image_url %}
+                    <img src="{{ item.product.image_url }}"
+                         class="product-image"
+                         alt="{{ item.product.name }}">
+                {% else %}
+                    <div class="product-image"></div>
+                {% endif %}
+
+                <div class="product-details">
+
+                    <h3>{{ item.product.name }}</h3>
+
+                    {% if item.variant %}
+                        <div class="variant-info">
+
+                            {% if item.variant.color %}
+                                <span class="variant-tag">
+                                    Color: {{ item.variant.color }}
+                                </span>
+                            {% endif %}
+
+                            {% if item.variant.size %}
+                                <span class="variant-tag">
+                                    Size: {{ item.variant.size }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+                    {% endif %}
+
+                    <div class="price">
+
+                        {% if item.discount_amount > 0 %}
+                            <span class="old-price">
+                                ₹{{ item.original_price|floatformat:2 }}
+                            </span>
+
+                            <span class="new-price">
+                                ₹{{ item.discounted_price|floatformat:2 }}
+                            </span>
+                        {% else %}
+                            <span class="new-price">
+                                ₹{{ item.original_price|floatformat:2 }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    {% if item.product.discount_percent > 0 %}
+                        <p class="discount">
+                            {{ item.product.discount_percent }}% OFF
+                        </p>
+                    {% endif %}
+
+                    {% if item.stock_message %}
+                        <p class="stock-message">
+                            ⚠ {{ item.stock_message }}
+                        </p>
+                    {% endif %}
+
+                    <div class="quantity">
+
+                        <a href="{% url 'decrease_quantity' item.cart_route_id %}">
+                            −
+                        </a>
+
+                        <span>{{ item.quantity }}</span>
+
+                        {% if item.quantity >= item.stock or item.stock <= 0 %}
+                            <a class="disabled">+</a>
+                        {% else %}
+                            <a href="{% url 'increase_quantity' item.cart_route_id %}">
+                                +
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                    <p class="subtotal">
+                        Subtotal: ₹{{ item.subtotal|floatformat:2 }}
+                    </p>
+
+                    <a href="{% url 'remove_from_cart' item.cart_route_id %}"
+                       class="remove-btn">
+                        Remove
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        <div class="summary">
+
+            <h3>Price Details</h3>
+
+            <div class="summary-row">
+                <span>Total Amount</span>
+
+                <span class="old-price">
+                    ₹{{ original_total|floatformat:2 }}
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span>Total Savings</span>
+
+                <span class="savings">
+                    - ₹{{ total_savings|floatformat:2 }}
+                </span>
+            </div>
+
+            <div class="summary-row total">
+                <span>Actually Total</span>
+
+                <span>
+                    ₹{{ total|floatformat:2 }}
+                </span>
+            </div>
+
+            {% if has_stock_error %}
+                <div class="stock-warning">
+                    Some products have insufficient stock.
+                    Please update the quantity or remove those products
+                    before checkout.
+                </div>
+            {% endif %}
+
+            <div class="buttons">
+
+                <a href="{% url 'home' %}" class="btn continue-btn">
+                    ← Continue Shopping
+                </a>
+
+                {% if has_stock_error %}
+                    <span class="btn checkout-btn disabled">
+                        Proceed to Checkout
+                    </span>
+                {% else %}
+                    <a href="{% url 'checkout' %}"
+                       class="btn checkout-btn">
+                        Proceed to Checkout →
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-cart">
+
+            <h3>Your Cart is Empty</h3>
+
+            <p>Add some products to your cart to continue shopping.</p>
+
+            <a href="{% url 'home' %}" class="btn checkout-btn">
+                Start Shopping
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

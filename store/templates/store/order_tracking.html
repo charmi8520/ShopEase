@@ -1,0 +1,610 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopEase - Track Order</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 6%;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        h2 {
+            margin-bottom: 15px;
+        }
+
+        .order-info p {
+            margin: 10px 0;
+            color: #475569;
+        }
+
+        .timeline {
+            margin-top: 25px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            position: relative;
+            padding-bottom: 35px;
+        }
+
+        .step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            left: 22px;
+            top: 48px;
+            height: calc(100% - 48px);
+            width: 3px;
+            background: #cbd5e1;
+        }
+
+        .step.completed:not(:last-child)::after {
+            background: #16a34a;
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .completed .icon {
+            background: #dcfce7;
+            border: 2px solid #16a34a;
+        }
+
+        .step h3 {
+            font-size: 17px;
+            margin-bottom: 5px;
+        }
+
+        .step p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .completed h3 {
+            color: #15803d;
+        }
+
+        .delivery {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        #deliveryMap {
+            height: 350px;
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .map-note {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 12px;
+            line-height: 1.7;
+        }
+
+        .live-status {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .back {
+            display: inline-block;
+            background: #172554;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .notice {
+            padding: 14px;
+            background: #fef3c7;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: #92400e;
+        }
+
+        /* Scooty Marker */
+        .scooter-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .scooter-icon {
+            font-size: 34px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(1px 2px 2px #64748b);
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 10px 15px;
+            }
+
+            .logo img {
+                width: 170px;
+            }
+
+            .container {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            #deliveryMap {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="card order-info">
+        <h2>Order Details</h2>
+
+        <p><b>Order ID:</b> #{{ order.id }}</p>
+        <p><b>Order Date:</b> {{ order.order_date|date:"d M Y" }}</p>
+        <p><b>Order Status:</b> {{ order.get_order_status_display }}</p>
+        <p><b>Total Amount:</b> ₹{{ order.total }}</p>
+        <p><b>Payment Method:</b> {{ order.get_payment_method_display }}</p>
+        <p><b>Payment Status:</b> {{ order.get_payment_status_display }}</p>
+
+        {% if order.expected_delivery_date %}
+            <div class="delivery">
+                🚚 <b>Expected Delivery:</b>
+                {{ order.expected_delivery_date|date:"d M Y" }}
+            </div>
+        {% else %}
+            <div class="delivery">
+                🚚 Expected delivery date will be updated soon.
+            </div>
+        {% endif %}
+
+        <div class="delivery">
+            <b>Delivery Address:</b><br>
+            {{ order.address }}
+        </div>
+    </div>
+
+    <!-- Delivery Map -->
+    <div class="card">
+        <h2>🗺️ Delivery Route Map</h2>
+
+        <p>ShopEase Company to Customer Location</p>
+
+        {% if order.latitude != None and order.longitude != None %}
+
+            <div id="deliveryMap"></div>
+
+            <div id="liveStatus" class="live-status">
+                ⏳ Checking delivery person's location...
+            </div>
+
+            <p class="map-note">
+                🏢 ShopEase: Althan Canal Road<br>
+                📍 Customer: Your selected delivery location<br>
+                🛵 Delivery Person: Live location when sharing is active
+            </p>
+
+        {% else %}
+
+            <div class="notice">
+                Customer delivery location is not available for this order.
+            </div>
+
+        {% endif %}
+    </div>
+
+    <!-- Order Progress -->
+    <div class="card">
+        <h2>📦 Order Tracking</h2>
+        <p>Track your order progress below.</p>
+
+        {% if order.order_status == 'CANCELLED' %}
+
+            <div class="notice">
+                ❌ This order has been cancelled.
+            </div>
+
+        {% elif order.order_status == 'PENDING' %}
+
+            <div class="notice">
+                ⏳ Your payment is pending. Tracking will start after confirmation.
+            </div>
+
+        {% else %}
+
+            <div class="timeline">
+
+                {% for step in tracking_steps %}
+
+                    <div class="step {% if forloop.counter0 <= current_step %}completed{% endif %}">
+
+                        <div class="icon">
+                            {% if forloop.counter0 <= current_step %}
+                                ✓
+                            {% else %}
+                                {{ step.icon }}
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <h3>{{ step.title }}</h3>
+
+                            {% if forloop.counter0 < current_step %}
+                                <p>Completed</p>
+                            {% elif forloop.counter0 == current_step %}
+                                <p>Current Order Status</p>
+                            {% else %}
+                                <p>Waiting for update</p>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+    </div>
+
+    <a href="{% url 'order_history' %}" class="back">
+        ← Back to My Orders
+    </a>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+{% if order.latitude != None and order.longitude != None %}
+
+<script>
+
+    // ShopEase Althan Canal Road
+    const companyLat = 21.146169;
+    const companyLng = 72.805473;
+
+    // Customer location
+    const customerLat = Number("{{ order.latitude }}");
+    const customerLng = Number("{{ order.longitude }}");
+
+    // Create map
+    const map = L.map('deliveryMap');
+
+    L.tileLayer(
+        'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    // Company marker
+    L.marker([companyLat, companyLng])
+        .addTo(map)
+        .bindPopup('🏢 ShopEase - Althan Canal Road');
+
+    // Customer marker
+    L.marker([customerLat, customerLng])
+        .addTo(map)
+        .bindPopup('📍 Customer Delivery Location');
+
+    // Scooty icon
+    const scooterIcon = L.divIcon({
+        html: '<div class="scooter-icon">🛵</div>',
+        className: 'scooter-marker',
+        iconSize: [40, 40],
+        iconAnchor: [20, 20]
+    });
+
+    // Delivery marker
+    let deliveryMarker = null;
+
+    let animationFrame = null;
+
+    const liveStatus = document.getElementById('liveStatus');
+
+    // Initial map view
+    map.setView([customerLat, customerLng], 13);
+
+
+    // Smooth Scooty Movement + Auto Center
+    function moveScooter(newLat, newLng) {
+
+        // First location
+        if (deliveryMarker === null) {
+
+            deliveryMarker = L.marker(
+                [newLat, newLng],
+                { icon: scooterIcon }
+            ).addTo(map);
+
+            deliveryMarker.bindPopup('🛵 Delivery Person');
+
+            // First time map zoom and center
+            map.setView([newLat, newLng], 16, {
+                animate: true
+            });
+
+            return;
+        }
+
+        const oldPosition = deliveryMarker.getLatLng();
+
+        const startLat = oldPosition.lat;
+        const startLng = oldPosition.lng;
+
+        const duration = 1000;
+        const startTime = performance.now();
+
+        if (animationFrame !== null) {
+            cancelAnimationFrame(animationFrame);
+        }
+
+        function animate(currentTime) {
+
+            const progress = Math.min(
+                (currentTime - startTime) / duration,
+                1
+            );
+
+            const lat = startLat +
+                (newLat - startLat) * progress;
+
+            const lng = startLng +
+                (newLng - startLng) * progress;
+
+            // Move scooty marker
+            deliveryMarker.setLatLng([lat, lng]);
+
+            if (progress < 1) {
+
+                animationFrame = requestAnimationFrame(animate);
+
+            } else {
+
+                animationFrame = null;
+
+                // Automatically center map on scooty
+                map.panTo([newLat, newLng], {
+                    animate: true,
+                    duration: 0.5
+                });
+
+            }
+        }
+
+        animationFrame = requestAnimationFrame(animate);
+    }
+
+
+    // Road route
+    const routeUrl =
+        `https://router.project-osrm.org/route/v1/driving/${companyLng},${companyLat};${customerLng},${customerLat}?overview=full&geometries=geojson`;
+
+    fetch(routeUrl)
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error('Route request failed');
+            }
+
+            return response.json();
+
+        })
+        .then(data => {
+
+            if (data.routes && data.routes.length > 0) {
+
+                const route = data.routes[0];
+
+                const routeLine = L.geoJSON(route.geometry, {
+                    style: {
+                        color: '#2563eb',
+                        weight: 5
+                    }
+                }).addTo(map);
+
+                map.fitBounds(routeLine.getBounds(), {
+                    padding: [30, 30]
+                });
+
+            }
+
+        })
+        .catch(error => {
+
+            console.log('Route loading error:', error);
+
+            map.fitBounds([
+                [companyLat, companyLng],
+                [customerLat, customerLng]
+            ]);
+
+        });
+
+
+    // Get delivery person's latest location
+    function updateLiveLocation() {
+
+        fetch("{% url 'get_delivery_location' order.id %}")
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error('Location request failed');
+                }
+
+                return response.json();
+
+            })
+            .then(data => {
+
+                if (data.available) {
+
+                    const lat = Number(data.latitude);
+                    const lng = Number(data.longitude);
+
+                    if (!Number.isFinite(lat) ||
+                        !Number.isFinite(lng) ||
+                        lat < -90 || lat > 90 ||
+                        lng < -180 || lng > 180) {
+
+                        throw new Error('Invalid coordinates');
+                    }
+
+                    // Move scooty and center map
+                    moveScooter(lat, lng);
+
+                    liveStatus.innerText =
+                        '🟢 Delivery person location is updating.';
+
+                } else {
+
+                    liveStatus.innerText =
+                        '⏳ Waiting for delivery person to share location...';
+
+                }
+
+            })
+            .catch(error => {
+
+                console.log('Live location error:', error);
+
+                liveStatus.innerText =
+                    'Unable to fetch live location. Retrying...';
+
+            });
+    }
+
+
+    // Automatic location checking
+    let locationTimer = null;
+
+    function startLocationUpdates() {
+
+        if (locationTimer === null) {
+
+            updateLiveLocation();
+
+            locationTimer = setInterval(
+                updateLiveLocation,
+                5000
+            );
+
+        }
+    }
+
+    function stopLocationUpdates() {
+
+        if (locationTimer !== null) {
+
+            clearInterval(locationTimer);
+            locationTimer = null;
+
+        }
+    }
+
+    // Start tracking
+    startLocationUpdates();
+
+    // Pause when tab is hidden
+    document.addEventListener('visibilitychange', function() {
+
+        if (document.hidden) {
+
+            stopLocationUpdates();
+
+        } else {
+
+            startLocationUpdates();
+
+        }
+
+    });
+
+</script>
+
+{% endif %}
+
+</body>
+</html>

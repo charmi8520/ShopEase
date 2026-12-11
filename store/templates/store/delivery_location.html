@@ -1,0 +1,359 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopEase - Delivery Location</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        h2 {
+            color: #172554;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #475569;
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            color: white;
+        }
+
+        #startBtn {
+            background: #16a34a;
+        }
+
+        #stopBtn {
+            background: #dc2626;
+        }
+
+        #status {
+            margin-top: 20px;
+            padding: 13px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            color: #334155;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+            white-space: pre-line;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 10px 15px;
+            }
+
+            .logo img {
+                width: 170px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 25px auto;
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="container">
+
+    <h2>🚚 ShopEase Delivery Tracking</h2>
+
+    <p>Order ID: #{{ order.id }}</p>
+
+    <p>
+        Location sharing will update your current location
+        for this delivery.
+    </p>
+
+    {% csrf_token %}
+
+    {% if can_share %}
+
+        <button id="startBtn" onclick="startTracking()">
+            Start Location Sharing
+        </button>
+
+        <button id="stopBtn" onclick="stopTracking()" disabled>
+            Stop Location Sharing
+        </button>
+
+        <div id="status">
+            Location sharing is currently stopped.
+        </div>
+
+    {% else %}
+
+        <div id="status">
+            This order is not out for delivery yet.
+            Location sharing will be available when the order
+            status becomes Out for Delivery.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% if can_share %}
+
+<script>
+
+    let watchId = null;
+
+    const statusBox = document.getElementById('status');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+
+    function startTracking() {
+
+        if (!navigator.geolocation) {
+            statusBox.innerText =
+                'Geolocation is not supported by this browser.';
+            return;
+        }
+
+        startBtn.disabled = true;
+
+        statusBox.innerText =
+            'Waiting for location permission...';
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                sendLocation(position);
+
+                watchId = navigator.geolocation.watchPosition(
+                    sendLocation,
+                    locationError,
+                    {
+                        enableHighAccuracy: true,
+                        maximumAge: 0,
+                        timeout: 30000
+                    }
+                );
+
+                stopBtn.disabled = false;
+
+                statusBox.innerText =
+                    'Location sharing started. Waiting for updates...';
+            },
+
+            locationError,
+
+            {
+                enableHighAccuracy: true,
+                timeout: 30000,
+                maximumAge: 0
+            }
+        );
+    }
+
+
+    function sendLocation(position) {
+
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+
+        statusBox.innerText =
+            '📍 New location detected\n' +
+            'Latitude: ' + latitude + '\n' +
+            'Longitude: ' + longitude + '\n' +
+            'Accuracy: ' + Math.round(accuracy) + ' metres\n' +
+            'Saving location...';
+
+        console.log(
+            'New Location:',
+            latitude,
+            longitude,
+            'Accuracy:',
+            accuracy
+        );
+
+        const formData = new URLSearchParams();
+
+        formData.append('latitude', latitude);
+        formData.append('longitude', longitude);
+
+        const csrfToken = document.querySelector(
+            '[name=csrfmiddlewaretoken]'
+        ).value;
+
+        fetch("{% url 'update_delivery_location' order.id %}", {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type':
+                    'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrfToken
+            },
+
+            body: formData
+
+        })
+
+        .then(response => {
+
+            if (!response.ok) {
+                throw new Error('Server error: ' + response.status);
+            }
+
+            return response.json();
+
+        })
+
+        .then(data => {
+
+            if (data.success) {
+
+                statusBox.innerText =
+                    '🟢 Location saved successfully!\n' +
+                    'Latitude: ' + latitude + '\n' +
+                    'Longitude: ' + longitude + '\n' +
+                    'GPS Accuracy: ' +
+                    Math.round(accuracy) + ' metres';
+
+            } else {
+
+                statusBox.innerText =
+                    '❌ ' + (data.message || 'Location update failed.');
+
+                stopTracking();
+            }
+
+        })
+
+        .catch(error => {
+
+            console.log(error);
+
+            statusBox.innerText =
+                '❌ Server update failed. ' + error.message;
+
+            stopTracking();
+
+        });
+    }
+
+
+    function locationError(error) {
+
+        if (error.code === 1) {
+
+            statusBox.innerText =
+                'Location permission denied. Please allow location access.';
+
+        } else if (error.code === 2) {
+
+            statusBox.innerText =
+                'Current location unavailable. Check Windows Location Services.';
+
+        } else if (error.code === 3) {
+
+            statusBox.innerText =
+                'Location request timed out. Please try again.';
+
+        } else {
+
+            statusBox.innerText =
+                'Unable to get your location.';
+
+        }
+
+        stopTracking();
+    }
+
+
+    function stopTracking() {
+
+        if (watchId !== null) {
+
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+
+        }
+
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+
+        statusBox.innerText =
+            'Location sharing stopped.';
+    }
+
+
+    window.addEventListener('beforeunload', function() {
+
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+        }
+
+    });
+
+</script>
+
+{% endif %}
+
+</body>
+</html>

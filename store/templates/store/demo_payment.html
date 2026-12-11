@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopEase - Payment</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        .container {
+            background: white;
+            width: 85%;
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        h2 {
+            color: #172554;
+        }
+
+        .amount {
+            color: #2563eb;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .note {
+            color: #777;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 10px 15px;
+            }
+
+            .logo img {
+                width: 170px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="container">
+
+    <h2>Payment</h2>
+
+    <p>Order ID: #{{ order.id }}</p>
+
+    <div class="amount">
+        ₹{{ order.total }}
+    </div>
+
+    <p>Click below to continue with demo payment.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit" name="payment_action" value="success">
+            Pay Now
+        </button>
+    </form>
+
+    <p class="note">
+        Demo payment only. No real money will be transferred.
+    </p>
+
+</div>
+
+</body>
+</html>

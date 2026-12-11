@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }} - ShopEase</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #2563eb;
+            padding: 10px 18px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 92%;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #00000010;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 15px 0 7px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .checkbox-row label {
+            margin: 0;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .errorlist {
+            color: #dc2626;
+            margin: 6px 0;
+            padding-left: 20px;
+        }
+
+        .help-text {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #15803d;
+        }
+
+        .cancel-btn {
+            display: block;
+            text-align: center;
+            background: #64748b;
+            color: white;
+            padding: 12px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        @media(max-width: 600px) {
+            .logo img {
+                width: 160px;
+            }
+
+            .container {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+
+    <a href="{% url 'admin_coupons' %}">
+        Back to Coupons
+    </a>
+
+</header>
+
+<div class="container">
+
+    <h1>{{ title }}</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <label>Coupon Code</label>
+        {{ form.code }}
+        {{ form.code.errors }}
+
+        <label>Discount Percentage (%)</label>
+        {{ form.discount_percent }}
+        {{ form.discount_percent.errors }}
+
+        <label>Minimum Order Amount (₹)</label>
+        {{ form.minimum_order_amount }}
+        {{ form.minimum_order_amount.errors }}
+
+        <label>Expiry Date</label>
+        {{ form.expiry_date }}
+        {{ form.expiry_date.errors }}
+
+        <div class="checkbox-row">
+            {{ form.active }}
+            <label for="{{ form.active.id_for_label }}">
+                Active Coupon
+            </label>
+        </div>
+
+        {{ form.active.errors }}
+
+        <button type="submit">
+            Save Coupon
+        </button>
+
+    </form>
+
+    <a href="{% url 'admin_coupons' %}" class="cancel-btn">
+        Cancel
+    </a>
+
+</div>
+
+</body>
+</html>

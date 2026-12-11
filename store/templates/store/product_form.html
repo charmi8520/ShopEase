@@ -1,0 +1,683 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }} - ShopEase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 30px;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+        }
+
+        .form-box {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        h2, h3 { color: #172554; }
+
+        label {
+            display: block;
+            margin: 10px 0 6px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        textarea { min-height: 90px; }
+
+        button {
+            border: 0;
+            padding: 11px 17px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background: #2563eb;
+            margin-top: 12px;
+        }
+
+        button:hover { opacity: .9; }
+
+        .variant-section {
+            margin-top: 28px;
+            padding: 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .color-card {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .color-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .color-header input {
+            max-width: 300px;
+            font-weight: bold;
+        }
+
+        .remove-color {
+            background: #dc2626;
+            margin: 0;
+        }
+
+        .color-image-box {
+            margin-top: 15px;
+        }
+
+        .size-title {
+            font-size: 13px;
+            color: #64748b;
+            margin: 18px 0 10px;
+        }
+
+        .size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .size-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid #cbd5e1;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #fff;
+        }
+
+        .size-option input {
+            width: auto;
+            margin: 0;
+            accent-color: #2563eb;
+        }
+
+        .stock-list { margin-top: 14px; }
+
+        .stock-row {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 12px;
+            align-items: center;
+            padding: 12px;
+            margin-top: 9px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+        }
+
+        .stock-row strong { color: #172554; }
+
+        .stock-row label {
+            font-size: 12px;
+            margin: 0 0 5px;
+        }
+
+        .stock-row input { min-width: 0; }
+
+        .custom-size {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .custom-size input { max-width: 220px; }
+
+        .add-size-btn {
+            background: #475569;
+            margin: 0;
+        }
+
+        .add-color-btn {
+            background: #0f766e;
+            margin-top: 18px;
+        }
+
+        .main-submit {
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 25px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 18px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .errorlist { color: #dc2626; }
+
+        .small-note {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        @media(max-width: 600px) {
+            header { padding: 10px 15px; }
+
+            .logo img { width: 165px; }
+
+            .form-box {
+                width: 94%;
+                padding: 18px;
+                margin: 18px auto;
+            }
+
+            .stock-row {
+                grid-template-columns: 1fr;
+            }
+
+            .color-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .color-header input { max-width: 100%; }
+
+            .custom-size input { max-width: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="form-box">
+
+    <h2>{{ title }}</h2>
+
+    <form method="POST" id="product-form">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="variant-section">
+
+            <h3>Product Variants</h3>
+
+            <p class="small-note">
+                Add one image for each colour and enter separate stock for every size.
+            </p>
+
+            <div id="color-container"></div>
+
+            <button type="button"
+                    class="add-color-btn"
+                    onclick="addColor()">
+                + Add Color
+            </button>
+
+            <div id="variant-hidden-fields"></div>
+
+        </div>
+
+        <button type="submit" class="main-submit">
+            {{ button_text }}
+        </button>
+
+    </form>
+
+    <a class="back" href="{% url 'admin_products' %}">
+        ← Back to Products
+    </a>
+
+</div>
+
+<div id="existing-variants" hidden>
+    {% for variant in variants %}
+    <div class="existing-variant"
+         data-id="{{ variant.id }}"
+         data-color="{{ variant.color }}"
+         data-size="{{ variant.size }}"
+         data-stock="{{ variant.stock }}"
+         data-image="{{ variant.image_url }}">
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    const standardSizes = ["S", "M", "L", "XL", "XXL"];
+
+    let colorGroups = [];
+
+    const colorContainer = document.getElementById("color-container");
+
+    function normalize(value) {
+        return (value || "").trim().toLowerCase();
+    }
+
+    function createGroup(color = "", variants = []) {
+
+        const group = {
+            color: color,
+            image: "",
+            sizes: []
+        };
+
+        standardSizes.forEach(size => {
+            group.sizes.push({
+                size: size,
+                checked: false,
+                stock: 0,
+                id: ""
+            });
+        });
+
+        group.sizes.push({
+            size: "",
+            label: "One Size",
+            checked: false,
+            stock: 0,
+            id: ""
+        });
+
+        variants.forEach(variant => {
+
+            let sizeValue = variant.size || "";
+
+            let existing = group.sizes.find(
+                item => item.size === sizeValue
+            );
+
+            if (!existing) {
+                existing = {
+                    size: sizeValue,
+                    checked: false,
+                    stock: 0,
+                    id: ""
+                };
+
+                group.sizes.push(existing);
+            }
+
+            existing.checked = true;
+            existing.stock = variant.stock;
+            existing.id = variant.id;
+
+            if (!group.image && variant.image) {
+                group.image = variant.image;
+            }
+        });
+
+        colorGroups.push(group);
+    }
+
+    function loadExistingVariants() {
+
+        const rows = document.querySelectorAll(".existing-variant");
+        const grouped = {};
+
+        rows.forEach(row => {
+
+            const color = row.dataset.color || "";
+            const key = normalize(color);
+
+            if (!grouped[key]) {
+                grouped[key] = {
+                    color: color,
+                    variants: []
+                };
+            }
+
+            grouped[key].variants.push({
+                id: row.dataset.id,
+                size: row.dataset.size || "",
+                stock: row.dataset.stock || 0,
+                image: row.dataset.image || ""
+            });
+        });
+
+        Object.values(grouped).forEach(item => {
+            createGroup(item.color, item.variants);
+        });
+
+        renderGroups();
+    }
+
+    function addColor() {
+        createGroup();
+        renderGroups();
+    }
+
+    function removeColor(index) {
+
+        if (!confirm("Remove this color and its sizes?")) {
+            return;
+        }
+
+        colorGroups.splice(index, 1);
+        renderGroups();
+    }
+
+    function addCustomSize(index) {
+
+        const input = document.getElementById("custom-size-" + index);
+        const size = input.value.trim();
+
+        if (!size) {
+            alert("Enter a size.");
+            return;
+        }
+
+        const group = colorGroups[index];
+
+        if (group.sizes.some(item =>
+            normalize(item.size) === normalize(size)
+        )) {
+            alert("This size already exists.");
+            return;
+        }
+
+        group.sizes.push({
+            size: size,
+            checked: true,
+            stock: 0,
+            id: ""
+        });
+
+        input.value = "";
+        renderGroups();
+    }
+
+    function updateColor(index, value) {
+        colorGroups[index].color = value;
+    }
+
+    function updateColorImage(index, value) {
+        colorGroups[index].image = value;
+    }
+
+    function updateSize(index, sizeIndex, checked) {
+        colorGroups[index].sizes[sizeIndex].checked = checked;
+        renderGroups();
+    }
+
+    function updateStock(index, sizeIndex, value) {
+        colorGroups[index].sizes[sizeIndex].stock = value;
+    }
+
+    function renderGroups() {
+
+        colorContainer.innerHTML = "";
+
+        colorGroups.forEach((group, index) => {
+
+            const card = document.createElement("div");
+            card.className = "color-card";
+
+            const header = document.createElement("div");
+            header.className = "color-header";
+
+            const colorInput = document.createElement("input");
+            colorInput.type = "text";
+            colorInput.placeholder = "Color name (e.g. Black)";
+            colorInput.value = group.color;
+            colorInput.required = true;
+
+            colorInput.addEventListener("input", event => {
+                updateColor(index, event.target.value);
+            });
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "remove-color";
+            removeButton.textContent = "Remove Color";
+
+            removeButton.addEventListener("click", () => {
+                removeColor(index);
+            });
+
+            header.appendChild(colorInput);
+            header.appendChild(removeButton);
+            card.appendChild(header);
+
+            // One image URL for the whole colour
+
+            const imageBox = document.createElement("div");
+            imageBox.className = "color-image-box";
+
+            const imageLabel = document.createElement("label");
+            imageLabel.textContent = "Colour Image URL";
+
+            const imageInput = document.createElement("input");
+            imageInput.type = "url";
+            imageInput.placeholder = "Enter image URL for this colour";
+            imageInput.value = group.image;
+
+            imageInput.addEventListener("input", event => {
+                updateColorImage(index, event.target.value);
+            });
+
+            imageBox.appendChild(imageLabel);
+            imageBox.appendChild(imageInput);
+            card.appendChild(imageBox);
+
+            const sizeTitle = document.createElement("div");
+            sizeTitle.className = "size-title";
+            sizeTitle.textContent = "Available Sizes";
+
+            card.appendChild(sizeTitle);
+
+            const options = document.createElement("div");
+            options.className = "size-options";
+
+            group.sizes.forEach((item, sizeIndex) => {
+
+                const label = document.createElement("label");
+                label.className = "size-option";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = item.checked;
+
+                checkbox.addEventListener("change", event => {
+                    updateSize(index, sizeIndex, event.target.checked);
+                });
+
+                const text = document.createElement("span");
+                text.textContent = item.label || item.size || "One Size";
+
+                label.appendChild(checkbox);
+                label.appendChild(text);
+                options.appendChild(label);
+            });
+
+            card.appendChild(options);
+
+            const stockList = document.createElement("div");
+            stockList.className = "stock-list";
+
+            group.sizes.forEach((item, sizeIndex) => {
+
+                if (!item.checked) return;
+
+                const row = document.createElement("div");
+                row.className = "stock-row";
+
+                const sizeName = document.createElement("strong");
+                sizeName.textContent = item.label || item.size || "One Size";
+
+                const stockBox = document.createElement("div");
+
+                const stockLabel = document.createElement("label");
+                stockLabel.textContent = "Stock";
+
+                const stockInput = document.createElement("input");
+                stockInput.type = "number";
+                stockInput.min = "0";
+                stockInput.required = true;
+                stockInput.value = item.stock;
+
+                stockInput.addEventListener("input", event => {
+                    updateStock(index, sizeIndex, event.target.value);
+                });
+
+                stockBox.appendChild(stockLabel);
+                stockBox.appendChild(stockInput);
+
+                row.appendChild(sizeName);
+                row.appendChild(stockBox);
+
+                stockList.appendChild(row);
+            });
+
+            card.appendChild(stockList);
+
+            const customBox = document.createElement("div");
+            customBox.className = "custom-size";
+
+            const customInput = document.createElement("input");
+            customInput.type = "text";
+            customInput.placeholder = "Custom size (e.g. 32, 7, 8)";
+            customInput.id = "custom-size-" + index;
+
+            const customButton = document.createElement("button");
+            customButton.type = "button";
+            customButton.className = "add-size-btn";
+            customButton.textContent = "+ Add Size";
+
+            customButton.addEventListener("click", () => {
+                addCustomSize(index);
+            });
+
+            customBox.appendChild(customInput);
+            customBox.appendChild(customButton);
+
+            card.appendChild(customBox);
+            colorContainer.appendChild(card);
+        });
+    }
+
+    document.getElementById("product-form").addEventListener(
+        "submit",
+        function(event) {
+
+            const hiddenContainer = document.getElementById(
+                "variant-hidden-fields"
+            );
+
+            hiddenContainer.innerHTML = "";
+
+            function addHidden(name, value) {
+
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+
+                hiddenContainer.appendChild(input);
+            }
+
+            const selectedExistingIds = [];
+
+            for (const group of colorGroups) {
+
+                if (!group.color.trim()) {
+                    event.preventDefault();
+                    alert("Enter a color name.");
+                    return;
+                }
+
+                let selectedCount = 0;
+
+                for (const item of group.sizes) {
+
+                    if (!item.checked) continue;
+
+                    selectedCount++;
+
+                    if (
+                        item.stock === "" ||
+                        !Number.isInteger(Number(item.stock)) ||
+                        Number(item.stock) < 0
+                    ) {
+                        event.preventDefault();
+                        alert("Enter valid stock for " + group.color + ".");
+                        return;
+                    }
+
+                    if (item.id) {
+                        selectedExistingIds.push(String(item.id));
+                    }
+
+                    addHidden("variant_id[]", item.id || "");
+                    addHidden("variant_color[]", group.color.trim());
+                    addHidden("variant_size[]", item.size);
+                    addHidden("variant_stock[]", item.stock);
+
+                    // Same colour image is saved for every size of this colour
+
+                    addHidden("variant_image_url[]", group.image || "");
+                }
+
+                if (selectedCount === 0) {
+                    event.preventDefault();
+                    alert("Select at least one size for " + group.color + ".");
+                    return;
+                }
+            }
+
+            document.querySelectorAll(".existing-variant").forEach(row => {
+
+                const id = String(row.dataset.id);
+
+                if (!selectedExistingIds.includes(id)) {
+                    addHidden("variant_delete_ids[]", id);
+                }
+            });
+        }
+    );
+
+    loadExistingVariants();
+</script>
+
+</body>
+</html>

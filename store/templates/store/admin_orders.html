@@ -1,0 +1,596 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopEase - Manage Orders</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #2563eb;
+            padding: 10px 18px;
+            border-radius: 6px;
+        }
+
+        .container {
+            width: 94%;
+            max-width: 1500px;
+            margin: 30px auto;
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #64748b;
+        }
+
+        .order-count {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .table-box {
+            background: white;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1350px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .customer {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .small-text {
+            color: #64748b;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .payment {
+            font-weight: bold;
+            color: #334155;
+        }
+
+        select, input[type="date"] {
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            width: 175px;
+            max-width: 100%;
+            margin-bottom: 10px;
+            font-family: Arial, sans-serif;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .order-map {
+            width: 220px;
+            height: 150px;
+            margin-top: 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .map-link:hover {
+            text-decoration: underline;
+        }
+
+        .no-location {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .delivery-label {
+            display: block;
+            font-weight: bold;
+            margin: 10px 0 6px;
+        }
+
+        .product-item {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            line-height: 1.7;
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .variant-badge {
+            display: inline-block;
+            background: #eaf0ff;
+            color: #1d4ed8;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin: 4px 3px 4px 0;
+        }
+
+        .discount-text {
+            color: #16a34a;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .old-price {
+            color: #64748b;
+            text-decoration: line-through;
+        }
+
+        .price-summary {
+            line-height: 1.8;
+            min-width: 140px;
+        }
+
+        .savings {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .coupon-code {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .coupon-discount {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .final-amount {
+            font-size: 16px;
+            font-weight: bold;
+            color: #172554;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 6px;
+            margin-top: 6px;
+        }
+
+        @media(max-width: 600px) {
+            .logo img {
+                width: 170px;
+            }
+
+            .page-title h1 {
+                font-size: 23px;
+            }
+
+            .container {
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+
+    <a href="{% url 'admin_dashboard' %}">
+        Back to Dashboard
+    </a>
+
+</header>
+
+<div class="container">
+
+    <div class="page-title">
+        <h1>Manage Orders</h1>
+        <p>View customer orders and update delivery status.</p>
+    </div>
+
+    <div class="order-count">
+        <strong>Total Orders:</strong> {{ orders.count }}
+    </div>
+
+    <div class="table-box">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer Details & Location</th>
+                    <th>Products & Variants</th>
+                    <th>Total Amount</th>
+                    <th>Payment</th>
+                    <th>Order Status</th>
+                    <th>Update Order & Delivery</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for order in orders %}
+
+                <tr>
+
+                    <td>
+                        <strong>#{{ order.id }}</strong>
+
+                        <p class="small-text">
+                            {{ order.order_date|date:"d M Y" }}
+                        </p>
+                    </td>
+
+                    <td>
+
+                        <div class="customer">
+                            {{ order.customer_name }}
+                        </div>
+
+                        <div class="small-text">
+                            {{ order.mobile }}<br>
+                            {{ order.address }}
+                        </div>
+
+                        {% if order.latitude and order.longitude %}
+
+                            <div class="order-map"
+                                 id="map-{{ order.id }}"
+                                 data-lat="{{ order.latitude }}"
+                                 data-lng="{{ order.longitude }}">
+                            </div>
+
+                            <a class="map-link"
+                               href="https://www.google.com/maps?q={{ order.latitude }},{{ order.longitude }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                📍 Open in Google Maps
+                            </a>
+
+                        {% else %}
+
+                            <p class="no-location">
+                                Location not available
+                            </p>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% for item in order.items %}
+
+                            <div class="product-item">
+
+                                <strong>{{ item.name }}</strong>
+                                × {{ item.quantity }}<br>
+
+                                {% if item.color %}
+                                    <span class="variant-badge">
+                                        Color: {{ item.color }}
+                                    </span>
+                                {% endif %}
+
+                                {% if item.size %}
+                                    <span class="variant-badge">
+                                        Size: {{ item.size }}
+                                    </span>
+                                {% endif %}
+
+                                {% if item.discount_percent and item.discount_percent != "0" and item.discount_percent != "0.00" %}
+
+                                    <br>
+
+                                    <span class="old-price">
+                                        ₹{{ item.original_price }}
+                                    </span>
+                                    <br>
+
+                                    <strong>
+                                        ₹{{ item.discounted_price }}
+                                    </strong>
+                                    <br>
+
+                                    <span class="discount-text">
+                                        {{ item.discount_percent }}% OFF
+                                    </span>
+                                    <br>
+
+                                    <span class="savings">
+                                        Savings: ₹{{ item.savings }}
+                                    </span>
+                                    <br>
+
+                                {% else %}
+
+                                    <br>
+                                    <strong>₹{{ item.price }}</strong>
+                                    <br>
+
+                                {% endif %}
+
+                                <span class="small-text">
+                                    Subtotal: ₹{{ item.subtotal }}
+                                </span>
+
+                            </div>
+
+                        {% empty %}
+
+                            No products
+
+                        {% endfor %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="price-summary">
+
+                            {% if order.total_savings > 0 %}
+
+                                <span class="small-text">
+                                    Original Total
+                                </span>
+                                <br>
+
+                                <span class="old-price">
+                                    ₹{{ order.original_total }}
+                                </span>
+                                <br>
+
+                                <span class="savings">
+                                    Product Savings: ₹{{ order.total_savings }}
+                                </span>
+                                <br>
+
+                            {% endif %}
+
+                            {% if order.coupon_code %}
+
+                                <p class="coupon-code">
+                                    Coupon: {{ order.coupon_code }}
+                                </p>
+
+                                <p class="coupon-discount">
+                                    Coupon Discount: - ₹{{ order.coupon_discount }}
+                                </p>
+
+                            {% endif %}
+
+                            <div class="final-amount">
+                                Final Amount:<br>
+                                ₹{{ order.total }}
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <div class="payment">
+                            {{ order.get_payment_method_display }}
+                        </div>
+
+                        <p class="small-text">
+                            {{ order.get_payment_status_display }}
+                        </p>
+
+                    </td>
+
+                    <td>
+
+                        <span class="status">
+                            {{ order.get_order_status_display }}
+                        </span>
+
+                        <p class="small-text">
+
+                            {% if order.expected_delivery_date %}
+                                Delivery: {{ order.expected_delivery_date|date:"d M Y" }}
+                            {% else %}
+                                Delivery date not set
+                            {% endif %}
+
+                        </p>
+
+                    </td>
+
+                    <td>
+
+                        <form method="POST"
+                              action="{% url 'update_order_status' order.id %}">
+
+                            {% csrf_token %}
+
+                            <label class="delivery-label">
+                                Order Status
+                            </label>
+
+                            <select name="order_status" required>
+
+                                {% for value, label in order_statuses %}
+
+                                    <option value="{{ value }}"
+                                        {% if order.order_status == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <label class="delivery-label">
+                                Expected Delivery Date
+                            </label>
+
+                            <input type="date"
+                                   name="expected_delivery_date"
+                                   value="{{ order.expected_delivery_date|date:'Y-m-d' }}">
+
+                            <br>
+
+                            <button type="submit">
+                                Save Updates
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty">
+                        No orders found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.querySelectorAll(".order-map").forEach(function(element) {
+
+    var latitude = parseFloat(element.dataset.lat);
+    var longitude = parseFloat(element.dataset.lng);
+
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        element.innerHTML = "Invalid location";
+        return;
+    }
+
+    var map = L.map(element).setView([latitude, longitude], 15);
+
+    L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    L.marker([latitude, longitude])
+        .addTo(map)
+        .bindPopup("Customer Delivery Location");
+
+});
+</script>
+
+</body>
+</html>

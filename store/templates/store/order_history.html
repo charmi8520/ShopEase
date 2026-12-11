@@ -1,0 +1,361 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders - ShopEase</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            padding: 30px 15px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.07);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            color: #172554;
+        }
+
+        .order-info p {
+            margin: 10px 0;
+            color: #555;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        h3 {
+            color: #172554;
+            margin: 18px 0 10px;
+        }
+
+        .item {
+            background: #f8fafc;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 7px;
+            color: #444;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .item-name {
+            color: #172554;
+            font-size: 16px;
+        }
+
+        .variant-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .variant-badge {
+            background: #e0e7ff;
+            color: #1e40af;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .savings {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .price-summary {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .price-summary h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 12px 0;
+            color: #555;
+        }
+
+        .final-total {
+            border-top: 1px solid #ddd;
+            padding-top: 12px;
+            color: #16a34a;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .track {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 22px;
+            background: #16a34a;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .track:hover {
+            background: #15803d;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+            color: #777;
+        }
+
+        .home {
+            display: block;
+            width: fit-content;
+            margin: 25px auto;
+            padding: 13px 25px;
+            background: #172554;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .home:hover {
+            background: #6366f1;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 10px 15px;
+            }
+
+            .logo img {
+                width: 170px;
+            }
+
+            .order-card {
+                padding: 18px;
+            }
+
+            .price-row {
+                font-size: 14px;
+            }
+
+            .final-total {
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="container">
+
+    <h1>My Orders 🛍️</h1>
+    <p class="subtitle">Your Shopping History</p>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="order-header">
+                <h3>Order #{{ order.id }}</h3>
+                <strong>{{ order.order_date|date:"d M Y" }}</strong>
+            </div>
+
+            <div class="order-info">
+                <p><b>Customer:</b> {{ order.customer_name }}</p>
+                <p><b>Mobile:</b> {{ order.mobile }}</p>
+                <p><b>Address:</b> {{ order.address }}</p>
+                <p><b>Order Status:</b> {{ order.get_order_status_display }}</p>
+            </div>
+
+            <h3>Ordered Products</h3>
+
+            {% for item in order.items %}
+
+            <div class="item">
+
+                <b class="item-name">{{ item.name }}</b>
+
+                {% if item.color or item.size %}
+                    <div class="variant-info">
+
+                        {% if item.color %}
+                            <span class="variant-badge">
+                                Color: {{ item.color }}
+                            </span>
+                        {% endif %}
+
+                        {% if item.size %}
+                            <span class="variant-badge">
+                                Size: {{ item.size }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+                {% endif %}
+
+                {% if item.discount_percent and item.original_price and item.discounted_price and item.savings and item.discount_percent != "0" and item.discount_percent != "0.00" %}
+
+                    Original Price:
+                    <span class="old-price">
+                        ₹{{ item.original_price }}
+                    </span><br>
+
+                    Discount: {{ item.discount_percent }}%<br>
+
+                    Discounted Price: ₹{{ item.discounted_price }}<br>
+
+                    <span class="savings">
+                        Savings: ₹{{ item.savings }}
+                    </span><br>
+
+                {% elif item.display_price %}
+
+                    Price: ₹{{ item.display_price }}<br>
+
+                {% elif item.price %}
+
+                    Price: ₹{{ item.price }}<br>
+
+                {% endif %}
+
+                {% if item.quantity %}
+                    Quantity: {{ item.quantity }}<br>
+                {% endif %}
+
+                {% if item.subtotal %}
+                    <b>Subtotal: ₹{{ item.subtotal }}</b>
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+            <div class="price-summary">
+
+                <h3>Price Details</h3>
+
+                {% if order.total_savings > 0 %}
+
+                    <div class="price-row">
+                        <span>Original Total:</span>
+                        <span class="old-price">
+                            ₹{{ order.original_total }}
+                        </span>
+                    </div>
+
+                    <div class="price-row savings">
+                        <span>Total Savings:</span>
+                        <span>₹{{ order.total_savings }}</span>
+                    </div>
+
+                {% endif %}
+
+                <div class="price-row final-total">
+                    <span>Final Amount:</span>
+                    <span>₹{{ order.display_total }}</span>
+                </div>
+
+            </div>
+
+            <a href="{% url 'track_order' order.id %}" class="track">
+                🚚 Track Order
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Orders Yet!</h3>
+            <p>You have not placed any orders.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="home">
+        Continue Shopping
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'admin_dashboard' %}"
+           style="background:#2563eb;
+                  color:white;
+                  padding:12px 20px;
+                  border-radius:6px;
+                  text-decoration:none;">
+            ← Back to ShopEase Dashboard
+        </a>
+    </div>
+
+    {{ block.super }}
+{% endblock %}

@@ -1,0 +1,1157 @@
+{% load static l10n %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.name }} - ShopEase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #172554;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            width: 190px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            background: transparent;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            display: flex;
+            gap: 35px;
+            flex-wrap: wrap;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .image-section {
+            width: 100%;
+            max-width: 390px;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 380px;
+            object-fit: contain;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .details {
+            flex: 1;
+            min-width: 260px;
+        }
+
+        h1 {
+            color: #172554;
+            margin-top: 0;
+        }
+
+        .price {
+            color: #2563eb;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .old-price {
+            color: #64748b;
+            text-decoration: line-through;
+            font-size: 18px;
+            font-weight: normal;
+            margin-right: 10px;
+        }
+
+        .new-price {
+            color: #dc2626;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .discount-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .saving {
+            color: #15803d;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .category { color: #666; }
+
+        .selection-section {
+            margin-top: 22px;
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        .selection-title {
+            font-weight: bold;
+            color: #172554;
+            margin-bottom: 12px;
+        }
+
+        .color-options,
+        .size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .color-option {
+            border: 2px solid #cbd5e1;
+            background: white;
+            padding: 8px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            color: #334155;
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 14px;
+        }
+
+        .color-option.active {
+            border: 2px solid #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+
+        .color-dot {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            border: 1px solid #cbd5e1;
+            display: inline-block;
+        }
+
+        .size-option {
+            background: white;
+            border: 1px solid #cbd5e1;
+            color: #172554;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .size-option.active {
+            background: #172554;
+            color: white;
+            border-color: #172554;
+        }
+
+        .size-option:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        .stock-status {
+            margin: 15px 0;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .in-stock { color: #15803d; }
+        .low-stock { color: #d97706; }
+        .out-stock { color: #dc2626; }
+
+        .quantity { margin-top: 20px; }
+
+        .quantity input {
+            width: 75px;
+            padding: 10px;
+            font-size: 16px;
+            margin-left: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #172554;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover:not(:disabled) {
+            background: #2563eb;
+        }
+
+        .add-cart-btn {
+            width: 100%;
+            max-width: 260px;
+            font-weight: bold;
+        }
+
+        .add-cart-btn:disabled,
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .wishlist-btn {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .wishlist-btn:hover { background: #b91c1c; }
+
+        .back {
+            display: block;
+            margin-top: 20px;
+            color: #172554;
+        }
+
+        .selection-message {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .review-container {
+            max-width: 1050px;
+            margin: 25px auto 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        .review-container h2 { color: #172554; }
+
+        .average-rating {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .rating-summary {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .rating-score {
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .rating-score h2 {
+            color: #f59e0b;
+            font-size: 35px;
+            margin: 0;
+        }
+
+        .rating-score .stars {
+            color: #f59e0b;
+            font-size: 23px;
+            margin-top: 5px;
+        }
+
+        .rating-score p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .rating-bars {
+            flex: 1;
+            min-width: 230px;
+        }
+
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .rating-label {
+            width: 55px;
+            color: #2563eb;
+            white-space: nowrap;
+        }
+
+        .rating-bar-track {
+            flex: 1;
+            height: 13px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .rating-bar-fill {
+            height: 100%;
+            width: 0;
+            background: #f59e0b;
+            border-radius: 10px;
+        }
+
+        .review-form {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .review-form label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        .review-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .star-rating input { display: none; }
+
+        .star-rating label {
+            font-size: 38px;
+            color: #cbd5e1;
+            cursor: pointer;
+            margin: 0;
+            transition: 0.2s;
+        }
+
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #f59e0b;
+        }
+
+        .rating-help {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .review-container > h3 {
+            margin-top: 20px;
+            margin-bottom: 5px;
+        }
+
+        .review-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 0;
+        }
+
+        .review-item h3 {
+            color: #172554;
+            margin: 0 0 8px 0;
+        }
+
+        .review-item p { margin: 8px 0; }
+
+        .review-rating {
+            color: #f59e0b;
+            font-size: 18px;
+        }
+
+        .review-date {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 600px) {
+            header { padding: 10px 15px; }
+
+            .container,
+            .review-container {
+                margin: 20px 12px;
+                padding: 20px;
+            }
+
+            .product-image { height: 250px; }
+
+            .image-section { max-width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <img src="{% static 'store/shopease_orange_logo.png' %}"
+             alt="ShopEase Logo">
+    </div>
+</header>
+
+<div class="container"
+     id="productContainer"
+     data-has-variants="{{ product.has_variants|default:False|yesno:'true,false' }}"
+     data-normal-stock="{{ product.stock|default:0|unlocalize }}">
+
+    <div class="image-section">
+        <img class="product-image"
+             id="mainProductImage"
+             src="{{ product.image_url|default:'' }}"
+             alt="{{ product.name }}">
+    </div>
+
+    <div class="details">
+
+        <h1>{{ product.name }}</h1>
+
+        {% if product.discount_percent and product.discount_percent > 0 %}
+
+            <span class="discount-badge">
+                {{ product.discount_percent|floatformat:0 }}% OFF
+            </span>
+
+            <p>
+                <span class="old-price">₹{{ product.price }}</span>
+                <span class="new-price">
+                    ₹{{ product.discounted_price|floatformat:2 }}
+                </span>
+            </p>
+
+            <p class="saving">
+                You Save: ₹{{ product.discount_amount|floatformat:2 }}
+            </p>
+
+        {% else %}
+
+            <p class="price">₹{{ product.price }}</p>
+
+        {% endif %}
+
+        <p class="category">
+            Category: {{ product.category }}
+        </p>
+
+        <p>{{ product.description }}</p>
+
+        {% if product.has_variants %}
+
+            <div class="selection-section">
+
+                <div id="colorSection">
+                    <div class="selection-title">Select Color</div>
+                    <div class="color-options" id="colorOptions"></div>
+                </div>
+
+                <div id="sizeSection" class="hidden">
+                    <div class="selection-title">Select Size</div>
+                    <div class="size-options" id="sizeOptions"></div>
+                </div>
+
+                <p class="selection-message" id="selectionMessage">
+                    Please select a color.
+                </p>
+
+                <div id="stockStatus" class="stock-status"></div>
+
+            </div>
+
+            <div id="variantData" class="hidden">
+                {% for variant in product.variants.all %}
+                    <span class="variant-item"
+                          data-id="{{ variant.id }}"
+                          data-color="{{ variant.color|default:''|escape }}"
+                          data-size="{{ variant.size|default:''|escape }}"
+                          data-stock="{{ variant.stock|default:0|unlocalize }}"
+                          data-image="{{ variant.image_url|default:''|escape }}">
+                    </span>
+                {% endfor %}
+            </div>
+
+        {% else %}
+
+            <div class="stock-status" id="normalStockStatus"></div>
+
+        {% endif %}
+
+        <form method="POST"
+              action="{% url 'add_to_cart' product.id %}"
+              id="addToCartForm">
+
+            {% csrf_token %}
+
+            {% if product.has_variants %}
+                <input type="hidden"
+                       name="variant_id"
+                       id="selectedVariantId">
+            {% endif %}
+
+            <div class="quantity">
+                <label for="quantityInput">Quantity:</label>
+                <input type="number"
+                       name="quantity"
+                       id="quantityInput"
+                       value="1"
+                       min="1"
+                       required>
+            </div>
+
+            <button type="submit"
+                    class="add-cart-btn"
+                    id="addCartButton">
+                Add to Cart
+            </button>
+
+        </form>
+
+        <a href="{% url 'add_to_wishlist' product.id %}"
+           class="wishlist-btn">
+            ❤️ Add to Wishlist
+        </a>
+
+        <a class="back" href="{% url 'home' %}">
+            ← Back to Home
+        </a>
+
+    </div>
+</div>
+
+<div class="review-container">
+
+    <h2>⭐ Product Reviews & Ratings</h2>
+
+    <div class="average-rating">
+
+        {% if total_reviews > 0 %}
+
+            <div class="rating-summary">
+
+                <div class="rating-score">
+                    <h2>{{ average_rating|floatformat:1 }}/5</h2>
+                    <div class="stars">★★★★★</div>
+                    <p>{{ total_reviews }} customer reviews</p>
+                </div>
+
+                <div class="rating-bars">
+                    {% for item in rating_distribution %}
+                        <div class="rating-row">
+                            <span class="rating-label">
+                                {{ item.star }} star
+                            </span>
+
+                            <div class="rating-bar-track">
+                                <div class="rating-bar-fill"
+                                     data-width="{{ item.percentage|default:0|unlocalize }}">
+                                </div>
+                            </div>
+
+                            <span class="rating-count">
+                                {{ item.count }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p>No ratings available yet.</p>
+
+        {% endif %}
+
+    </div>
+
+    {% if user.is_authenticated %}
+
+        <form method="POST"
+              action="{% url 'add_review' product.id %}"
+              class="review-form">
+
+            {% csrf_token %}
+
+            <h3>Write Your Review</h3>
+
+            <label>Choose Your Rating:</label>
+
+            <div class="star-rating">
+
+                <input type="radio" name="rating" id="star5" value="5" required>
+                <label for="star5">★</label>
+
+                <input type="radio" name="rating" id="star4" value="4">
+                <label for="star4">★</label>
+
+                <input type="radio" name="rating" id="star3" value="3">
+                <label for="star3">★</label>
+
+                <input type="radio" name="rating" id="star2" value="2">
+                <label for="star2">★</label>
+
+                <input type="radio" name="rating" id="star1" value="1">
+                <label for="star1">★</label>
+
+            </div>
+
+            <p class="rating-help">
+                Click on stars to select your rating.
+            </p>
+
+            <label for="reviewComment">Your Review:</label>
+
+            <textarea id="reviewComment"
+                      name="comment"
+                      rows="4"
+                      placeholder="Write your experience..."
+                      required></textarea>
+
+            <button type="submit">Submit Review</button>
+
+        </form>
+
+    {% else %}
+
+        <p>
+            Please <a href="{% url 'login' %}">login</a>
+            to write a review.
+        </p>
+
+    {% endif %}
+
+    <h3>Customer Reviews</h3>
+
+    {% for review in reviews %}
+
+        <div class="review-item">
+
+            <h3>{{ review.user.username }}</h3>
+
+            <p class="review-rating">
+                {% for i in "12345" %}
+                    {% if forloop.counter <= review.rating %}
+                        ★
+                    {% else %}
+                        ☆
+                    {% endif %}
+                {% endfor %}
+
+                {{ review.rating }}/5
+            </p>
+
+            <p>{{ review.comment }}</p>
+
+            <p class="review-date">
+                {{ review.created_at|date:"d M Y" }}
+            </p>
+
+        </div>
+
+    {% empty %}
+
+        <p>No reviews yet. Be the first to review this product!</p>
+
+    {% endfor %}
+
+</div>
+<script>
+    // Rating bars
+    document.querySelectorAll(".rating-bar-fill").forEach(bar => {
+        const width = parseFloat(bar.dataset.width) || 0;
+        bar.style.width = Math.min(Math.max(width, 0), 100) + "%";
+    });
+
+    const productContainer = document.getElementById("productContainer");
+    const hasVariants = productContainer.dataset.hasVariants === "true";
+
+    const quantityInput = document.getElementById("quantityInput");
+    const addCartButton = document.getElementById("addCartButton");
+    const addToCartForm = document.getElementById("addToCartForm");
+
+    if (hasVariants) {
+
+        const variantElements = document.querySelectorAll(".variant-item");
+
+        const variants = Array.from(variantElements).map(element => ({
+            id: element.dataset.id,
+            color: (element.dataset.color || "").trim(),
+            size: (element.dataset.size || "").trim(),
+            stock: parseInt(element.dataset.stock, 10) || 0,
+            image: (element.dataset.image || "").trim()
+        }));
+
+        const colorSection = document.getElementById("colorSection");
+        const colorOptions = document.getElementById("colorOptions");
+        const sizeSection = document.getElementById("sizeSection");
+        const sizeOptions = document.getElementById("sizeOptions");
+        const stockStatus = document.getElementById("stockStatus");
+        const selectionMessage = document.getElementById("selectionMessage");
+        const selectedVariantId = document.getElementById("selectedVariantId");
+        const mainProductImage = document.getElementById("mainProductImage");
+
+        const originalProductImage = mainProductImage.src;
+
+        let selectedColor = "";
+        let selectedSize = "";
+
+        function normalizeColor(color) {
+            return (color || "").trim().toLowerCase();
+        }
+
+        const colorNames = [
+            ...new Set(
+                variants.map(v => v.color).filter(c => c !== "")
+            )
+        ];
+
+        // One image per colour
+        const colorImageMap = {};
+
+        variants.forEach(variant => {
+            const key = normalizeColor(variant.color);
+
+            if (key && variant.image && !colorImageMap[key]) {
+                colorImageMap[key] = variant.image;
+            }
+        });
+
+        const colorMap = {
+            black: "#000000",
+            white: "#ffffff",
+            red: "#dc2626",
+            blue: "#2563eb",
+            green: "#16a34a",
+            yellow: "#eab308",
+            pink: "#ec4899",
+            purple: "#9333ea",
+            orange: "#f97316",
+            grey: "#808080",
+            gray: "#808080",
+            brown: "#92400e",
+            silver: "#cbd5e1",
+            gold: "#eab308",
+            navy: "#172554"
+        };
+
+        function getColorCode(color) {
+            return colorMap[normalizeColor(color)] || "#cbd5e1";
+        }
+
+        function showStock(stock) {
+
+            stockStatus.className = "stock-status";
+
+            if (stock <= 0) {
+
+                stockStatus.textContent = "Out of Stock";
+                stockStatus.classList.add("out-stock");
+
+            } else if (stock <= 2) {
+
+                stockStatus.textContent =
+                    "Only " + stock + " left in stock";
+
+                stockStatus.classList.add("low-stock");
+
+            } else {
+
+                stockStatus.textContent =
+                    "In Stock (" + stock + " available)";
+
+                stockStatus.classList.add("in-stock");
+            }
+        }
+
+        function updateQuantity(stock) {
+
+            quantityInput.max = String(Math.max(stock, 1));
+
+            if (stock <= 0) {
+
+                quantityInput.value = "1";
+                quantityInput.disabled = true;
+                addCartButton.disabled = true;
+
+            } else {
+
+                quantityInput.disabled = false;
+
+                const currentQty =
+                    parseInt(quantityInput.value, 10) || 1;
+
+                if (currentQty > stock) {
+                    quantityInput.value = String(stock);
+                }
+
+                addCartButton.disabled = false;
+            }
+        }
+
+        function resetSelection() {
+
+            selectedVariantId.value = "";
+            selectedSize = "";
+
+            stockStatus.textContent = "";
+            stockStatus.className = "stock-status";
+
+            sizeOptions.innerHTML = "";
+
+            quantityInput.value = "1";
+            quantityInput.max = "1";
+            quantityInput.disabled = false;
+
+            addCartButton.disabled = true;
+        }
+
+        function selectVariant(variant) {
+
+            if (!variant) {
+                resetSelection();
+                return;
+            }
+
+            selectedVariantId.value = variant.id;
+
+            // Image will not change when size is selected.
+
+            showStock(variant.stock);
+            updateQuantity(variant.stock);
+
+            const parts = [];
+
+            if (variant.color) {
+                parts.push(variant.color);
+            }
+
+            if (variant.size) {
+                parts.push(variant.size);
+            }
+
+            selectionMessage.textContent = parts.length
+                ? "Selected: " + parts.join(" / ")
+                : "Variant selected.";
+        }
+
+        function renderSizes(sizes, activeColor) {
+
+            sizeOptions.innerHTML = "";
+
+            sizes.forEach(size => {
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "size-option";
+                button.textContent = size;
+
+                const matchingVariant = variants.find(v =>
+                    normalizeColor(v.color) === normalizeColor(activeColor) &&
+                    v.size === size
+                );
+
+                if (!matchingVariant || matchingVariant.stock <= 0) {
+                    button.disabled = true;
+                }
+
+                button.addEventListener("click", function () {
+
+                    selectedSize = size;
+
+                    document.querySelectorAll(".size-option").forEach(item => {
+                        item.classList.remove("active");
+                    });
+
+                    button.classList.add("active");
+
+                    const variant = variants.find(v =>
+                        normalizeColor(v.color) === normalizeColor(activeColor) &&
+                        v.size === selectedSize
+                    );
+
+                    selectVariant(variant);
+                });
+
+                sizeOptions.appendChild(button);
+            });
+        }
+
+        function renderColors() {
+
+            colorOptions.innerHTML = "";
+
+            colorNames.forEach(color => {
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "color-option";
+
+                const dot = document.createElement("span");
+
+                dot.className = "color-dot";
+                dot.style.backgroundColor = getColorCode(color);
+
+                const name = document.createElement("span");
+                name.textContent = color;
+
+                button.appendChild(dot);
+                button.appendChild(name);
+
+                button.addEventListener("click", function () {
+
+                    selectedColor = color;
+
+                    document.querySelectorAll(".color-option").forEach(item => {
+                        item.classList.remove("active");
+                    });
+
+                    button.classList.add("active");
+
+                    resetSelection();
+
+                    // Change image only when colour changes.
+                    const imageKey = normalizeColor(selectedColor);
+
+                    mainProductImage.src =
+                        colorImageMap[imageKey] || originalProductImage;
+
+                    const colorVariants = variants.filter(v =>
+                        normalizeColor(v.color) === imageKey
+                    );
+
+                    const sizes = [
+                        ...new Set(
+                            colorVariants
+                                .map(v => v.size)
+                                .filter(size => size !== "")
+                        )
+                    ];
+
+                    if (sizes.length > 0) {
+
+                        sizeSection.classList.remove("hidden");
+
+                        selectionMessage.textContent =
+                            "Please select a size.";
+
+                        renderSizes(sizes, selectedColor);
+
+                    } else {
+
+                        sizeSection.classList.add("hidden");
+
+                        selectVariant(colorVariants[0]);
+                    }
+                });
+
+                colorOptions.appendChild(button);
+            });
+        }
+
+        // Quantity validation
+        quantityInput.addEventListener("change", function () {
+
+            const max = parseInt(quantityInput.max, 10) || 1;
+            const value = parseInt(quantityInput.value, 10);
+
+            if (isNaN(value) || value < 1) {
+
+                quantityInput.value = "1";
+
+            } else if (value > max) {
+
+                quantityInput.value = String(max);
+            }
+        });
+
+        // Add to cart validation
+        addToCartForm.addEventListener("submit", function (event) {
+
+            const qty = parseInt(quantityInput.value, 10);
+            const max = parseInt(quantityInput.max, 10) || 0;
+
+            if (!selectedVariantId.value) {
+
+                event.preventDefault();
+                alert("Please select color and size first.");
+                return;
+            }
+
+            if (isNaN(qty) || qty < 1 || qty > max) {
+
+                event.preventDefault();
+                alert("Selected quantity is not available in stock.");
+            }
+        });
+
+        // Initialize variants
+        if (variants.length === 0) {
+
+            colorSection.classList.add("hidden");
+            sizeSection.classList.add("hidden");
+
+            selectionMessage.textContent =
+                "Variants are not available for this product yet.";
+
+            addCartButton.disabled = true;
+            quantityInput.disabled = true;
+
+        } else if (colorNames.length > 0) {
+
+            colorSection.classList.remove("hidden");
+
+            renderColors();
+
+            selectionMessage.textContent =
+                "Please select a color.";
+
+            addCartButton.disabled = true;
+
+        } else {
+
+            colorSection.classList.add("hidden");
+
+            const sizes = [
+                ...new Set(
+                    variants.map(v => v.size).filter(s => s !== "")
+                )
+            ];
+
+            if (sizes.length > 0) {
+
+                sizeSection.classList.remove("hidden");
+
+                selectionMessage.textContent =
+                    "Please select a size.";
+
+                renderSizes(sizes, "");
+
+            } else {
+
+                sizeSection.classList.add("hidden");
+
+                selectVariant(variants[0]);
+            }
+        }
+
+    } else {
+
+        // Normal product without variants
+
+        const normalStock =
+            parseInt(productContainer.dataset.normalStock, 10) || 0;
+
+        const normalStockStatus =
+            document.getElementById("normalStockStatus");
+
+        quantityInput.max = String(Math.max(normalStock, 1));
+
+        if (normalStock <= 0) {
+
+            normalStockStatus.textContent = "Out of Stock";
+            normalStockStatus.classList.add("out-stock");
+
+            addCartButton.disabled = true;
+            quantityInput.disabled = true;
+
+        } else if (normalStock <= 2) {
+
+            normalStockStatus.textContent =
+                "Only " + normalStock + " left in stock";
+
+            normalStockStatus.classList.add("low-stock");
+
+        } else {
+
+            normalStockStatus.textContent =
+                "In Stock (" + normalStock + " available)";
+
+            normalStockStatus.classList.add("in-stock");
+        }
+
+        quantityInput.addEventListener("change", function () {
+
+            const value = parseInt(quantityInput.value, 10);
+
+            if (isNaN(value) || value < 1) {
+
+                quantityInput.value = "1";
+
+            } else if (value > normalStock) {
+
+                quantityInput.value = String(normalStock);
+            }
+        });
+
+        addToCartForm.addEventListener("submit", function (event) {
+
+            const qty = parseInt(quantityInput.value, 10);
+
+            if (
+                normalStock <= 0 ||
+                isNaN(qty) ||
+                qty < 1 ||
+                qty > normalStock
+            ) {
+
+                event.preventDefault();
+
+                alert("Selected quantity is not available in stock.");
+            }
+        });
+    }
+
+</script>
+
+</body>
+</html>
